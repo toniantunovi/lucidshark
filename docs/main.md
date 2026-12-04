@@ -67,7 +67,7 @@ LucidShark is a **unified code quality and security scanner** with native AI age
 # Restart Claude Code to apply changes
 ```
 
-LucidShark installs either via the install script (a project-local `./lucidshark` binary, as in most examples here) or with `pip install lucidshark` / `uvx lucidshark` (Python 3.10+), which provides a `lucidshark` command.
+LucidShark installs either via the install script (a project-local `./lucidshark` binary, as in most examples here) or with `pip install lucidshark` / `uvx lucidshark` (Python 3.10+), which provides a `lucidshark` command. Each tagged release publishes the binaries to GitHub Releases, the package to PyPI, and the server entry `io.github.toniantunovi/lucidshark` to the official MCP Registry.
 
 This single command:
 - Configures Claude Code integration (MCP server, skills, hooks, CLAUDE.md)

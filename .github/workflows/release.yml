@@ -158,6 +158,7 @@ jobs:
       - name: Read versions for release notes
         id: versions
         run: |
+          echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
           echo "trivy=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['tool']['lucidshark']['tools']['trivy'])")" >> $GITHUB_OUTPUT
           echo "opengrep=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['tool']['lucidshark']['tools']['opengrep'])")" >> $GITHUB_OUTPUT
           echo "checkov=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['tool']['lucidshark']['tools']['checkov'])")" >> $GITHUB_OUTPUT
@@ -202,71 +203,132 @@ jobs:
           body: |
             ## LucidShark - The Trust Layer for AI-Assisted Development
 
-            LucidShark unifies code quality tools (linting, type checking, security, testing, coverage) into a single pipeline that auto-configures for any project and integrates with AI coding tools like Claude Code and Cursor.
+            LucidShark unifies code quality tools (linting, type checking, security, testing, coverage) into a single pipeline that auto-configures for any project and integrates with AI coding tools: Claude Code, Cursor, Windsurf and Aider.
 
             ## Installation
 
-            **Linux/macOS:**
+            LucidShark runs on Linux and macOS (amd64 and arm64). This release is published as standalone binaries (the assets below), as a Python package on [PyPI](https://pypi.org/project/lucidshark/${{ steps.versions.outputs.version }}/), and in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.toniantunovi/lucidshark`.
+
+            | Method | Command | Run as | Notes |
+            |--------|---------|--------|-------|
+            | Install script | `curl -fsSL .../install.sh \| bash` | `./lucidshark` | Recommended. No Python required, installs into the current directory, self-updates |
+            | Manual download | Binary from the assets below | `./lucidshark` | `lucidshark-<os>-<arch>` |
+            | pip | `pip install lucidshark` | `lucidshark` | Requires Python 3.10+ |
+            | uvx | `uvx lucidshark` | `uvx lucidshark` | Runs the PyPI package without installing it |
+
+            ### Install script (recommended)
+
             ```bash
+            # Latest release
             curl -fsSL https://raw.githubusercontent.com/toniantunovi/lucidshark/main/install.sh | bash
+
+            # This release
+            curl -fsSL https://raw.githubusercontent.com/toniantunovi/lucidshark/main/install.sh | bash -s -- --version ${{ github.ref_name }}
             ```
 
-            The installer verifies the binary against `SHA256SUMS` before installing it.
+            The script detects your platform, downloads the matching binary into the current directory as `./lucidshark`, and verifies it against `SHA256SUMS` before making it executable. It aborts on a mismatch.
 
-            **Manual download:** See the assets below for pre-built binaries for your platform. Verify before running:
+            ### Manual download
+
+            Pick the asset for your platform:
+
+            | Platform | Asset |
+            |----------|-------|
+            | Linux x86_64 | `lucidshark-linux-amd64` |
+            | Linux arm64 | `lucidshark-linux-arm64` |
+            | macOS Intel | `lucidshark-darwin-amd64` |
+            | macOS Apple Silicon | `lucidshark-darwin-arm64` |
 
             ```bash
+            # Example: Linux x86_64. Download the binary and SHA256SUMS into the same directory
+            base=https://github.com/toniantunovi/lucidshark/releases/download/${{ github.ref_name }}
+            curl -fsSLO "$base/lucidshark-linux-amd64"
+            curl -fsSLO "$base/SHA256SUMS"
+
+            # Verify the checksum and the build provenance
             sha256sum -c SHA256SUMS --ignore-missing          # Linux
             shasum -a 256 -c SHA256SUMS --ignore-missing      # macOS
-            gh attestation verify lucidshark-<platform> --repo toniantunovi/lucidshark   # build provenance
+            gh attestation verify lucidshark-linux-amd64 --repo toniantunovi/lucidshark
+
+            # Install into your project
+            mv lucidshark-linux-amd64 lucidshark
+            chmod +x lucidshark
+            ./lucidshark --version
             ```
 
-            On first run, plugins automatically download their binaries for your platform. Every tool download is checked against a SHA-256 pinned inside LucidShark and rejected on mismatch.
+            ### pip / uvx (Python 3.10+)
 
+            ```bash
+            pip install lucidshark==${{ steps.versions.outputs.version }}
+
+            # Or run without installing
+            uvx lucidshark@${{ steps.versions.outputs.version }} --version
+            ```
+
+            The PyPI upload starts once this release is created, so the package can appear a few minutes after the binaries. A pip install puts `lucidshark` on your `PATH`: drop the `./` from the commands below. Upgrade with `pip install -U lucidshark`; only the standalone binary self-updates.
+
+            ### After installing
+
+            ```bash
+            ./lucidshark --version   # confirm the version
+            ./lucidshark init        # configure your AI tool and generate lucidshark.yml
+            ./lucidshark doctor      # check the setup
+            ```
+
+            On first run, LucidShark downloads the scanners it manages (Trivy, OpenGrep, Checkov, gosec, PMD, Checkstyle, SpotBugs, ktlint, detekt, Duplo) for your platform. Every download is checked against a SHA-256 pinned inside LucidShark and rejected on mismatch. Language tools such as Ruff, ESLint or mypy are not downloaded; install them with your package manager.
             ## Features
 
-            - **Security Scanning**: Trivy (SCA), OpenGrep (SAST), gosec (Go SAST), Checkov (IaC)
-            - **Linting**: Ruff, ESLint, Biome, Clippy, Checkstyle
-            - **Formatting**: Ruff Format, Prettier, rustfmt, gofmt
-            - **Type Checking**: mypy, pyright, TypeScript
-            - **Testing**: pytest, Jest
-            - **Coverage**: coverage.py, Istanbul
-            - **AI Integration**: MCP server for Claude Code and Cursor
+            - **Security Scanning**: Trivy (SCA, containers), OpenGrep (SAST), gosec (Go SAST), Checkov (IaC)
+            - **Linting, formatting and type checking** for 14 languages: Python, TypeScript, JavaScript, Java, Kotlin, Rust, Go, C#, C, C++, Scala, Swift, Ruby, PHP
+            - **Testing and coverage**: runs your test suite and enforces a coverage threshold
+            - **Duplication detection**: Duplo
+            - **AI Integration**: MCP server for Claude Code, Cursor and Windsurf, plus a lint hook for Aider
 
             ## Quick Start
 
             ```bash
-            # Initialize project
+            # Configure Claude Code and generate lucidshark.yml
             ./lucidshark init
 
-            # Run all checks
+            # Run all checks on changed files
             ./lucidshark scan --all
+
+            # Run all checks on the whole project
+            ./lucidshark scan --all --all-files
 
             # Run specific domains
             ./lucidshark scan --linting --type-checking --testing --coverage
 
-            # Auto-fix linting issues
-            ./lucidshark scan --linting --fix
-
-            # MCP server for AI tools
-            ./lucidshark serve
+            # Auto-fix linting and formatting issues
+            ./lucidshark scan --linting --formatting --fix
             ```
 
             ## AI Tool Integration
 
-            Add to your Claude Code or Cursor MCP configuration:
+            ```bash
+            ./lucidshark init               # Claude Code (default)
+            ./lucidshark init --cursor      # Cursor
+            ./lucidshark init --windsurf    # Windsurf
+            ./lucidshark init --aider       # Aider
+            ./lucidshark init --all-tools   # all of the above
+            ```
+
+            Restart your AI tool afterwards. Any other MCP client can run the server directly:
 
             ```json
             {
               "mcpServers": {
                 "lucidshark": {
                   "command": "./lucidshark",
-                  "args": ["serve"]
+                  "args": ["serve", "--mcp", "."]
                 }
               }
             }
             ```
 
+            With a pip install, use `"command": "lucidshark"`.
+
+            Full documentation: [README](https://github.com/toniantunovi/lucidshark#readme) and [reference](https://github.com/toniantunovi/lucidshark/blob/main/docs/help.md).
             ## Default Scanner Plugin Versions
 
             | Scanner Plugin | Version |

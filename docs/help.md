@@ -16,6 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/toniantunovi/lucidshark/main/instal
 pip install lucidshark      # or run without installing: uvx lucidshark
 ```
 
+The package is published on [PyPI](https://pypi.org/project/lucidshark/) with every release, for Linux and macOS. Upgrade with `pip install -U lucidshark`; only the standalone binary self-updates.
+
 **Note:** The install script creates a project-local `./lucidshark` binary; use `./lucidshark` to run the project-specific version. A pip install puts `lucidshark` on your `PATH`. Examples below use `./lucidshark`; with pip, drop the `./`.
 
 The installer verifies the binary against the release's `SHA256SUMS` before installing it and aborts on mismatch. Releases published before checksums existed (0.8.4 and earlier) can only be installed with `--insecure-skip-checksum`. Every scanner or tool binary LucidShark downloads later is checked against a SHA-256 pinned inside LucidShark.
@@ -2129,6 +2131,10 @@ Or manually create `.mcp.json`:
 ```
 
 **Note:** The `command` path is auto-detected by `lucidshark init`. The positional argument `"."` ensures the MCP server runs in the project directory, not where LucidShark is installed.
+
+### MCP Registry
+
+LucidShark is also listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.toniantunovi/lucidshark`. MCP clients that install servers from the registry run the PyPI package as `lucidshark serve --mcp .`.
 
 ---
 
