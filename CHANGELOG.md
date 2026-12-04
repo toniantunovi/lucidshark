@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-05
+
 ### Fixed
 - **`mandatory: true` on a tool had no effect**: the loader filed the key under the tool's `options`, so `ToolConfig.mandatory` was always false and a mandatory tool could be skipped silently when `strict_mode: false`. It is now honoured
 - **`lucidshark validate` rejected `fail_on.duplication: "5%"`**: scans already accepted a percentage, but the validator only allowed `above_threshold`, `any` and `none`
