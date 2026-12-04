@@ -310,7 +310,7 @@ mcp__lucidshark__scan(
 )
 ```
 
-> **Note:** The MCP `scan` tool does not read `threshold_scope` from `lucidshark.yml`. Coverage defaults to `"changed"` and duplication to `"both"` unless you pass `coverage_threshold_scope` / `duplication_threshold_scope` explicitly. `linting_threshold_scope` and `type_checking_threshold_scope` are accepted but currently have no effect, and the MCP scan does not apply `fail_on`: it reports the filtered issues plus the coverage/duplication `passed` flags.
+> **Note:** When `coverage_threshold_scope` / `duplication_threshold_scope` are not passed, the MCP `scan` tool uses `threshold_scope` from `lucidshark.yml`, then the defaults (`"changed"` for coverage, `"both"` for duplication). `linting_threshold_scope` and `type_checking_threshold_scope` are accepted but currently have no effect, and the MCP scan does not apply `fail_on`: it reports the filtered issues plus the coverage/duplication `passed` flags.
 
 ## CI Platform Integration
 

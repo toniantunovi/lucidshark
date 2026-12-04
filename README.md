@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/toniantunovi/lucidshark/actions/workflows/ci.yml/badge.svg)](https://github.com/toniantunovi/lucidshark/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/toniantunovi/lucidshark/graph/badge.svg)](https://codecov.io/gh/toniantunovi/lucidshark)
+[![PyPI](https://img.shields.io/pypi/v/lucidshark)](https://pypi.org/project/lucidshark/)
 [![License](https://img.shields.io/github/license/toniantunovi/lucidshark)](https://github.com/toniantunovi/lucidshark/blob/main/LICENSE)
 
 ### Ship AI-generated code without the fear
@@ -50,11 +51,13 @@ That's it! `init` detects your languages and writes a `lucidshark.yml` with ever
 | Method | Command | Usage | Notes |
 |--------|---------|-------|-------|
 | **Install Script (Linux/macOS)** | `curl -fsSL .../install.sh \| bash` | `./lucidshark` | Recommended, installs to current directory, self-updates |
-| **Manual** | Download from [Releases](https://github.com/toniantunovi/lucidshark/releases) | `./lucidshark` | Pre-built binaries for Linux and macOS |
-| **pip** | `pip install lucidshark` | `lucidshark` | Requires Python 3.10+ |
-| **uvx** | `uvx lucidshark` | `uvx lucidshark` | Run without installing |
+| **Manual** | Download from [Releases](https://github.com/toniantunovi/lucidshark/releases) | `./lucidshark` | Pre-built binaries for Linux and macOS (amd64 and arm64) |
+| **pip** | `pip install lucidshark` | `lucidshark` | From [PyPI](https://pypi.org/project/lucidshark/). Requires Python 3.10+, Linux or macOS |
+| **uvx** | `uvx lucidshark` | `uvx lucidshark` | Run the PyPI package without installing |
 
 **Important:** The install script and the release binaries create a project-local `./lucidshark` file; use `./lucidshark` to run the project-specific version. With pip or uvx, the command is `lucidshark`. The examples below use `./lucidshark`.
+
+Every tagged release publishes the binaries to GitHub Releases, the package to PyPI, and the server entry to the MCP Registry, all with the same version. Only the binary self-updates; upgrade a pip install with `pip install -U lucidshark`.
 
 ### Verified Downloads
 
@@ -166,7 +169,7 @@ This checks:
 
 Restart your AI tool after running `init` to activate.
 
-Any other MCP client can run the server directly with `lucidshark serve --mcp .`. Or tell your agent:
+Any other MCP client can run the server directly with `lucidshark serve --mcp .`. LucidShark is also listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.toniantunovi/lucidshark`. MCP clients that install servers from the registry run the PyPI package as `lucidshark serve --mcp .`. Or tell your agent:
 
 > Add the LucidShark MCP server so you can test your own output before committing.
 
